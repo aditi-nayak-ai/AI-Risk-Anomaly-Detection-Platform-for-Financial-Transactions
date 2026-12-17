@@ -1,218 +1,240 @@
 
 # AI Risk & Anomaly Detection Platform
 
-An end-to-end financial anomaly detection platform combining machine learning research, transaction risk scoring, REST API development, database persistence, streaming components, and explainable AI.
+An end-to-end financial transaction risk and anomaly detection platform built with Python, Isolation Forest, FastAPI, Kafka, SQLAlchemy, SHAP, and Streamlit.
 
-The project contains two independent machine learning workflows:
+The project combines machine learning, transaction risk scoring, REST API development, event streaming, database persistence, and model explainability in one application.
 
-1. **Credit Card Fraud Research:** Isolation Forest experiments on an imbalanced credit card transaction dataset.
-2. **PaySim Transaction Anomaly Detection:** A FastAPI application using a trained Isolation Forest model, transaction feature engineering, SHAP explanations, and database-backed audit logging.
+## Project Overview
 
-These workflows use separate datasets, feature pipelines, and model configurations.
+The platform analyzes financial transactions and generates anomaly scores to help identify potentially unusual transaction activity.
 
-## Project Architecture
+### Key Features
 
-### 1. Credit Card Fraud Research
+- **Machine Learning:** Isolation Forest-based anomaly detection.
+- **Feature Engineering:** Transaction amount transformation and timestamp-based feature extraction.
+- **REST API:** FastAPI endpoints for transaction prediction and health monitoring.
+- **Event Streaming:** Kafka producer and consumer integration.
+- **Database Persistence:** SQLAlchemy with SQLite/PostgreSQL support.
+- **Explainable AI:** SHAP-based feature contribution explanations.
+- **Dashboard:** Streamlit interface for transaction monitoring and analytics.
+- **Testing:** Automated pytest suite covering model, API, database, and integration workflows.
 
-A research pipeline for evaluating unsupervised anomaly detection on historical credit card transactions.
+## System Architecture
 
-**Dataset characteristics**
+The platform follows a modular architecture connecting data preprocessing, model inference, transaction processing, and monitoring.
 
-| Property | Value |
-|---|---:|
-| Original records | 284,807 |
-| Features | Time, V1–V28, Amount |
-| Target | Class |
-| Fraud cases | 492 |
-| Cleaned records | 283,726 |
-| Training records | 226,980 |
-| Test records | 56,746 |
+**Architecture Flow:**
 
-**Selected model configuration**
+PaySim Dataset → Data Preprocessing → Feature Engineering → Isolation Forest → FastAPI → Database → Streamlit Dashboard
 
-| Parameter | Value |
+Kafka supports the transaction event-streaming workflow, while SHAP provides explanations for model predictions.
+
+![System Architecture Diagram](docs/images/system-architecture.png)
+
+## Technology Stack
+
+| Category | Technologies |
 |---|---|
-| Algorithm | Isolation Forest |
-| Estimators | 300 |
-| Max samples | 0.5 |
-| Max features | 1.0 |
-| Contamination | auto |
-| Random state | 42 |
+| Language | Python |
+| Machine Learning | Scikit-learn, Isolation Forest |
+| Explainable AI | SHAP |
+| API Development | FastAPI, Pydantic |
+| Data Processing | Pandas, NumPy |
+| Event Streaming | Apache Kafka |
+| Database | SQLAlchemy, SQLite, PostgreSQL |
+| Dashboard | Streamlit |
+| Testing | Pytest |
+| Deployment | Render |
+| Version Control | Git, GitHub |
 
-**Research results**
+## Machine Learning Workflow
 
-| Metric | Result |
-|---|---:|
-| PR-AUC | 0.051956 |
-| ROC-AUC | 0.944237 |
-| Precision | 8.97% |
-| Recall | 51.92% |
-| F1-score | 0.152975 |
+The project uses the PaySim financial transaction dataset.
 
-The previously evaluated test results are retrospective because the test dataset had already been inspected. They are not presented as an independent final generalization estimate.
+### Dataset Processing
 
-### 2. PaySim Transaction Anomaly Detection
+- Source dataset: PaySim.
+- Original records: 6,362,620.
+- Valid processed records: 6,362,604.
+- Excluded records: 16 non-positive transaction records.
+- Data is divided chronologically into training, validation, and test partitions.
+- Deterministic sampling is used for model training.
 
-A separate anomaly detection workflow using the synthetic PaySim mobile money transaction dataset.
+### Feature Engineering
 
-**Dataset preparation**
+The current API model uses two features:
 
-| Property | Value |
-|---|---:|
-| Source records | 6,362,620 |
-| Valid records | 6,362,604 |
-| Training sample | 100,000 |
-| Validation records | 973,173 |
-| Test records | 955,731 |
-| Training fraud cases in sampled data | 73 |
-| Validation fraud cases | 570 |
-| Test fraud cases | 3,997 |
+1. `amount_log` – Log-transformed transaction amount.
+2. `transaction_hour` – Hour extracted from the transaction timestamp.
 
-The dataset is divided chronologically using simulation steps.
+### Anomaly Detection
 
-**Model features**
+The platform uses the Isolation Forest algorithm to calculate anomaly scores and classify transactions based on the configured decision threshold.
 
-- `amount_log`: Log-transformed transaction amount.
-- `transaction_hour`: Hour derived from the PaySim simulation step.
+The model is designed as an anomaly detection component, not as a guarantee of fraud identification.
 
-**Model configuration**
+## Model Explainability
 
-| Parameter | Value |
-|---|---|
-| Algorithm | Isolation Forest |
-| Estimators | 200 |
-| Contamination | auto |
-| Random state | 42 |
-| Threshold selection | Validation F1-score maximization |
+SHAP is integrated to explain the contribution of input features to individual model predictions.
 
-Training labels are excluded from model fitting. Validation labels are used for threshold calibration, and the test partition is evaluated separately.
+The API provides feature contribution values when an explanation is available.
 
-**Final test results**
+![SHAP Model Explainability](docs/images/shap-explanation.png)
 
-| Metric | Result |
-|---|---:|
-| PR-AUC | 0.054354 |
-| ROC-AUC | 0.795845 |
-| Precision | 19.89% |
-| Recall | 6.25% |
-| F1-score | 0.095166 |
-| True positives | 250 |
-| False positives | 1,007 |
-| True negatives | 950,727 |
-| False negatives | 3,747 |
+## Application Dashboard
 
-**Calibrated anomaly threshold:** `0.2304691048`
+The Streamlit dashboard provides a visual interface for monitoring transaction activity and reviewing anomaly detection results.
 
-The model identifies some anomalous patterns but has low fraud recall. These results should be interpreted as a prototype evaluation, not evidence of production-level fraud detection performance.
+### Dashboard Overview
 
-### 3. Transaction Anomaly Detection API
+**Dashboard Overview** (<img width="1920" height="1080" alt="Screenshot (509)" src="https://github.com/user-attachments/assets/feaa9bd3-c847-4bb9-9011-1b79e6fc409e" />)
 
-A FastAPI application that accepts transaction information, generates model features, predicts anomalies, and stores prediction results.
+### Analytics and Monitoring
 
-**Technology stack**
+**Dashboard Analytics** (<img width="1920" height="1080" alt="Screenshot (512)" src="https://github.com/user-attachments/assets/bc0d43a3-2c78-456d-8062-f2a056cc78e5" />)
 
-- Python
-- FastAPI
-- Scikit-learn
-- Isolation Forest
-- Pandas and NumPy
-- SHAP
-- SQLAlchemy
-- SQLite / configured database backend
+## REST API
 
-**Transaction input fields**
+The application exposes REST endpoints through FastAPI.
 
-- `user_id`
-- `amount`
-- `merchant`
-- `country`
-- `timestamp`
+### Live Deployment
 
-**Engineered features**
+- **API Base URL:** https://ai-risk-anomaly-detection-platform-for.onrender.com
+- **Swagger Documentation:** https://ai-risk-anomaly-detection-platform-for.onrender.com/docs
+- **Health Check:** https://ai-risk-anomaly-detection-platform-for.onrender.com/health
 
-- `amount_log`
-- `transaction_hour`
+### Health Check
 
-The API uses the trained model artifact at `ml/model.joblib`. The calibrated threshold is stored with the model and applied during prediction.
+**Endpoint:** `GET /health`
 
-**API endpoints**
-
-| Endpoint | Method | Purpose |
-|---|---|---|
-| `/` | GET | Application information |
-| `/health` | GET | Health check |
-| `/predict` | POST | Transaction anomaly prediction |
-| `/docs` | GET | Interactive Swagger documentation |
-
-**Example request**
+Successful response:
 
 ```json
 {
-  "user_id": 101,
-  "amount": 98000,
-  "merchant": "CryptoX",
-  "country": "SG",
-  "timestamp": "2026-12-15T10:16:30Z"
+  "status": "healthy"
 }
 ```
 
-The prediction workflow generates engineered features, obtains an anomaly prediction, optionally generates SHAP explanations, and persists transaction information.
+### Transaction Prediction
 
-### 4. Streamlit Dashboard
+**Endpoint:** `POST /predict`
 
-A Streamlit-based interface for submitting financial transactions and viewing anomaly detection results.
+Example request:
 
-**Features**
-
-- Transaction input form with user ID, amount, merchant, country, and timestamp.
-- Country code validation.
-- FastAPI integration through the `/predict` endpoint.
-- Displays anomaly detection status.
-- Shows JSON prediction responses.
-- Handles API timeouts, connection failures, and request errors.
-
-**API configuration**
-
-The dashboard uses the `API_URL` environment variable to configure the backend endpoint. Its default value is `http://localhost:8000`.
-
-### 5. Streaming Components
-
-The project includes Kafka-based transaction ingestion components under `streaming/`.
-
-**Workflow**
-
-```text
-Kafka Producer
-      |
-      v
-Kafka Topic
-      |
-      v
-Kafka Consumer
-      |
-      v
-Feature Engineering
-      |
-      v
-Anomaly Detection
-      |
-      v
-Database
+```json
+{
+  "event_id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+  "user_id": 101,
+  "amount": 98000,
+  "merchant": "Amazon",
+  "country": "IN",
+  "timestamp": "2026-12-17T12:12:41Z"
+}
 ```
 
-These components demonstrate an asynchronous transaction-processing architecture.
+Example response from a successful live API request:
 
-### 6. Database and Audit Logging
+```json
+{
+  "transaction_id": 1,
+  "event_id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+  "anomaly_score": 0.0651628496228413,
+  "risk_score": 0.0651628496228413,
+  "anomaly": false,
+  "explanation": {
+    "amount_log": 0.5917636522198904,
+    "transaction_hour": 0.47758624831263297
+  },
+  "explanation_status": "available",
+  "duplicate": false
+}
+```
 
-SQLAlchemy manages database interaction and transaction persistence.
+This is an example of an actual successful API response. The prediction is transaction-specific and does not represent a general model accuracy result.
 
-The application supports:
+## Automated Testing
 
-- Transaction record persistence.
-- Prediction score storage.
-- Anomaly classification storage.
+The project includes automated tests for:
+
+- Model training and prediction.
+- SHAP explanation handling.
+- Model artifact validation.
+- API endpoints and input validation.
+- Database operations and transaction persistence.
 - Duplicate event handling.
-- Database transaction rollback and error handling.
+- Feature engineering.
+- Training and validation workflows.
+
+### Test Results
+
+| Metric | Result |
+|---|---:|
+| Total Tests | 102 |
+| Passed | 102 |
+| Failed | 0 |
+| Warnings | 3 |
+| Execution Time | 24.47 seconds |
+
+**Test execution result: 102 passed, 3 warnings in 24.47s.**
+
+The three warnings are SHAP-related deprecation warnings.
+
+**Pytest Results** (<img width="1920" height="1080" alt="Screenshot (513)" src="https://github.com/user-attachments/assets/c3743c0b-9bc3-4869-93e7-6adc825bea91" />)
+
+## Installation and Setup
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/aditi-nayak-ai/AI-Risk-Anomaly-Detection-Platform-for-Financial-Transactions.git
+
+cd AI-Risk-Anomaly-Detection-Platform-for-Financial-Transactions
+```
+
+### 2. Create a Virtual Environment
+
+```bash
+python -m venv venv
+```
+
+### 3. Activate the Environment
+
+**Windows PowerShell:**
+
+```powershell
+.\venv\Scripts\Activate.ps1
+```
+
+**Linux/macOS:**
+
+```bash
+source venv/bin/activate
+```
+
+### 4. Install Dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+### 5. Run Automated Tests
+
+```bash
+python -m pytest -v
+```
+
+### 6. Start the API
+
+```bash
+uvicorn api.main:app --reload
+```
+
+Open the API documentation:
+
+```text
+http://127.0.0.1:8000/docs
+```
 
 ## Project Structure
 
@@ -224,197 +246,55 @@ AI-Risk-Anomaly-Detection-Platform/
 │   ├── predict.py
 │   └── schemas.py
 │
-├── dashboard/
-│   ├── app.py
-│   └── shap_view.py
-│
 ├── data/
 │   ├── raw/
 │   └── processed/
 │
-├── db/
-│
 ├── ml/
 │   ├── anomaly_model.py
-│   ├── feature_engineering.py
 │   ├── train_model.py
-│   ├── prepare_paysim.py
-│   └── creditcard_experiment.py
-│
-├── streaming/
-│   ├── config.py
-│   ├── producer.py
-│   └── consumer.py
+│   └── model.joblib
 │
 ├── tests/
+│   ├── test_anomaly_model.py
+│   ├── test_api.py
+│   ├── test_api_integration.py
+│   ├── test_database.py
+│   ├── test_feature_engineering.py
+│   ├── test_predict.py
+│   └── test_train_model.py
+│
+├── docs/
+│   └── images/
 │
 ├── requirements.txt
-├── runtime.txt
-├── .gitignore
 └── README.md
 ```
 
-## Installation and Setup
-
-### 1. Clone the repository
-
-```bash
-git clone https://github.com/aditi-nayak-ai/AI-Risk-Anomaly-Detection-Platform-for-Financial-Transactions.git
-
-cd AI-Risk-Anomaly-Detection-Platform-for-Financial-Transactions
-```
-
-### 2. Create a virtual environment
-
-```bash
-python -m venv venv
-```
-
-Activate on Windows:
-
-```powershell
-venv\Scripts\activate
-```
-
-### 3. Install dependencies
-
-```bash
-pip install -r requirements.txt
-```
-
-### 4. Run the API
-
-```bash
-uvicorn api.main:app --reload
-```
-
-Open Swagger documentation:
-
-```text
-http://localhost:8000/docs
-```
-
-### 5. Run the Streamlit dashboard
-
-Keep the FastAPI application running and open another terminal.
-
-```bash
-streamlit run dashboard/app.py
-```
-
-The dashboard will use the default API endpoint:
-
-```text
-http://localhost:8000
-```
-
-To configure a different backend URL, set the `API_URL` environment variable before starting the dashboard.
-
-**PowerShell example:**
-
-```powershell
-$env:API_URL="http://localhost:8000"
-streamlit run dashboard/app.py
-```
-
-## PaySim Model Training
-
-The PaySim source dataset is not included in the repository.
-
-Place the dataset at:
-
-```text
-data/raw/PS_20174392719_1491204439457_log.csv
-```
-
-**Prepare the datasets**
-
-```bash
-python -m data.processed.prepare_paysim
-```
-
-**Train, calibrate, and evaluate the model**
-
-```bash
-python -m ml.train_model
-```
-
-The training script generates:
-
-```text
-ml/model.joblib
-```
-
-The model artifact contains the fitted Isolation Forest, feature names, and calibrated anomaly threshold.
-
-## Credit Card Research Setup
-
-Place the credit card dataset at:
-
-```text
-data/raw/creditcard.csv
-```
-
-Run the research experiments using the relevant modules:
-
-```bash
-python -m ml.creditcard_experiment
-python -m ml.feature_ablation
-python -m ml.hyperparameter_experiment
-python -m ml.threshold_analysis
-```
-
-The selected-model evaluation is retrospective because the test dataset has already been inspected.
-
-## Testing
-
-Run the complete test suite:
-
-```bash
-python -m pytest tests/ -q
-```
-
-**Latest verified result**
-
-```text
-102 passed, 3 warnings
-```
-
-- 102 tests passed.
-- 0 test failures.
-- 3 dependency deprecation warnings originating from SHAP.
-
-## Key Engineering Concepts
-
-- Unsupervised anomaly detection.
-- Imbalanced dataset evaluation.
-- Chronological dataset splitting.
-- Feature engineering.
-- Hyperparameter experimentation.
-- Validation-based threshold calibration.
-- REST API development.
-- Input validation and error handling.
-- SHAP-based explainability.
-- SQLAlchemy database integration.
-- Duplicate transaction handling.
-- Kafka producer-consumer architecture.
-- Automated testing.
-
 ## Limitations
 
-- PaySim is a synthetic transaction dataset and does not represent actual bank transaction distributions.
-- The API model uses only transaction amount and hour features.
-- PaySim simulation steps are converted into hour-of-day values using `(step - 1) % 24`. API inference derives the hour from UTC timestamps. These features have matching numerical ranges but different underlying semantics.
-- The model's low test recall limits its usefulness for practical fraud detection.
-- Real-world validation, broader feature engineering, threshold stability analysis, and additional performance testing are required before production use.
-- The previously inspected credit card research test results are retrospective.
+- Anomaly detection results depend on the training data and selected decision threshold.
+- The current model uses two engineered features and should not be treated as a production-grade fraud prevention system.
+- Anomaly scores indicate unusual patterns, not confirmed fraudulent activity.
+- The API derives transaction features from timestamps; dataset and API feature semantics may differ.
+- Deployment availability and response time may vary depending on hosting resources.
+
+## Future Improvements
+
+- Evaluate additional transaction behavior features.
+- Improve anomaly detection recall and precision.
+- Expand model evaluation across different thresholds.
+- Improve monitoring and explainability visualizations.
+- Extend streaming and transaction monitoring capabilities.
 
 ## Author
 
 **Aditi Nayak**
 
-Software Engineering | Python Backend Development | Machine Learning
-
 - GitHub: https://github.com/aditi-nayak-ai
 - LinkedIn: https://linkedin.com/in/aditinayak
 - Portfolio: https://aditi-nayak-ai.github.io/Portfolio
+
+---
+
+If you find this project useful, consider giving the repository a star.
