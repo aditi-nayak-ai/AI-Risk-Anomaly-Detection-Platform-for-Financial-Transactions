@@ -88,11 +88,11 @@ The Streamlit dashboard provides a visual interface for monitoring transaction a
 
 ### Dashboard Overview
 
-**Dashboard Overview** (<img width="1920" height="1080" alt="Screenshot (509)" src="https://github.com/user-attachments/assets/feaa9bd3-c847-4bb9-9011-1b79e6fc409e" />)
+**Dashboard Overview** <img width="1920" height="1080" alt="Screenshot (509)" src="https://github.com/user-attachments/assets/feaa9bd3-c847-4bb9-9011-1b79e6fc409e" />
 
 ### Analytics and Monitoring
 
-**Dashboard Analytics** (<img width="1920" height="1080" alt="Screenshot (512)" src="https://github.com/user-attachments/assets/bc0d43a3-2c78-456d-8062-f2a056cc78e5" />)
+**Dashboard Analytics** <img width="1920" height="1080" alt="Screenshot (512)" src="https://github.com/user-attachments/assets/bc0d43a3-2c78-456d-8062-f2a056cc78e5" />
 
 ## REST API
 
@@ -180,7 +180,7 @@ The project includes automated tests for:
 
 The three warnings are SHAP-related deprecation warnings.
 
-**Pytest Results** (<img width="1920" height="1080" alt="Screenshot (513)" src="https://github.com/user-attachments/assets/c3743c0b-9bc3-4869-93e7-6adc825bea91" />)
+**Pytest Results** <img width="1920" height="1080" alt="Screenshot (513)" src="https://github.com/user-attachments/assets/c3743c0b-9bc3-4869-93e7-6adc825bea91" />
 
 ## Installation and Setup
 
