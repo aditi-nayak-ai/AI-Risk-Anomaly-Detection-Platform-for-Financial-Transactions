@@ -1,12 +1,41 @@
-import shap
-import matplotlib.pyplot as plt
 import pandas as pd
+import streamlit as st
+
 
 def plot_shap(explanation):
-    df = pd.DataFrame({
-        "feature": explanation.keys(),
-        "shap_value": explanation.values()
-    })
+    """
+    Display feature contribution values as a horizontal bar chart.
 
-    shap.bar_plot(df["shap_value"].values, feature_names=df["feature"])
-    plt.show()
+    Args:
+        explanation: Dictionary containing feature names and numeric values.
+    """
+    if not isinstance(explanation, dict) or not explanation:
+        st.info("No feature explanation is available.")
+        return
+
+    try:
+        df = pd.DataFrame(
+            [
+                {"feature": feature, "contribution": float(value)}
+                for feature, value in explanation.items()
+            ]
+        )
+
+        if not pd.notna(df["contribution"]).all():
+            st.warning("Explanation contains invalid values.")
+            return
+
+        df = df.sort_values(
+            by="contribution",
+            key=lambda values: values.abs(),
+            ascending=True,
+        )
+
+        st.subheader("Feature Contribution")
+        st.bar_chart(
+            df.set_index("feature"),
+            horizontal=True,
+        )
+
+    except (TypeError, ValueError):
+        st.error("Could not display the feature explanation.")

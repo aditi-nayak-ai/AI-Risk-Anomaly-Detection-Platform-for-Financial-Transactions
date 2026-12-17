@@ -1,0 +1,48 @@
+
+# Python environment
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Database files
+*.db
+*.sqlite
+*.sqlite3
+
+# Testing and coverage
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# IDE and operating system
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Raw datasets
+data/raw/creditcard.csv
+
+# Generated and processed datasets
+data/processed/*.csv
+
+!data/processed/hyperparameter_results.csv
+!data/processed/selected_model_test_results.csv
+
+# Generated model artifacts
+ml/model.joblib
+*.pkl
+
+# Temporary inspection scripts
+inspect_datasets.py
+inspect_split.py
+data/raw/PS_20174392719_1491204439457_log.csv
+# Generated PaySim model
+ml/paysim_model.joblib

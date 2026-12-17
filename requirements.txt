@@ -13,3 +13,6 @@ kafka-python
 shap
 matplotlib
 aiofiles
+pytest
+httpx
+pytest-cov
