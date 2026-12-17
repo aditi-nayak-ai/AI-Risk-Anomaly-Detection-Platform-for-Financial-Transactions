@@ -30,7 +30,8 @@ PaySim Dataset → Data Preprocessing → Feature Engineering → Isolation Fore
 
 Kafka supports the transaction event-streaming workflow, while SHAP provides explanations for model predictions.
 
-![System Architecture Diagram](docs/images/system-architecture.png)
+**System Architecture Diagram** <img width="1800" height="1000" alt="system-architecture" src="https://github.com/user-attachments/assets/bb125ebe-6001-4228-ab03-fdecdad9a052" />
+
 
 ## Technology Stack
 
@@ -80,7 +81,7 @@ SHAP is integrated to explain the contribution of input features to individual m
 
 The API provides feature contribution values when an explanation is available.
 
-![SHAP Model Explainability](docs/images/shap-explanation.png)
+**SHAP Model Explainability** <img width="1600" height="1000" alt="shap-explanation" src="https://github.com/user-attachments/assets/6a1468e2-48f5-4c38-922b-c9b045a8d862" />
 
 ## Application Dashboard
 
